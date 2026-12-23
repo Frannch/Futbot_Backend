@@ -1,0 +1,68 @@
+# Ignorar cualquier entorno virtual de Python
+venv*/
+.venv*/
+env*/
+ENV*/
+*/venv*/
+*/.venv*/
+*/env*/
+*/ENV*/
+*venv*/
+*env*/
+
+# Archivos compilados
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribución / empaquetado
+build/
+dist/
+*.egg-info/
+.eggs/
+MANIFEST
+*.tar.gz
+*.whl
+
+# Configuración de IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Variables de entorno
+.env
+.env.*
+
+# Logs y bases de datos
+*.log
+*.sqlite3
+*.db
+
+# Fotos subidas por usuarios
+static/uploads/
+
+# Cachés de testing y linters
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.cache/
+ruff_cache/
+
+# Formato y estilo
+isort.cfg
+*.bak
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Otros
+instance/
+*.pid
+*.sock
+!.env.example
