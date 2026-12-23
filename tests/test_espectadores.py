@@ -29,7 +29,7 @@ def entorno_espectadores(monkeypatch) -> Generator[dict, None, None]:
     db = session_local()
     users = [
         models.User(username=f"fan{i}", email=f"fan{i}@test.local", hashed_password="x")
-        for i in range(2)
+        for i in range(3)
     ]
     db.add_all(users)
     db.flush()
@@ -125,9 +125,12 @@ def test_catalogo_solo_muestra_partidos_registrados_por_el_motor(entorno_especta
         }
 
 
-def test_espectador_recibe_base_estado_y_ticks_en_vivo(entorno_espectadores):
+@pytest.mark.parametrize("user_id", [1, 2])
+def test_director_de_club_recibe_base_estado_y_ticks_en_vivo(
+    entorno_espectadores, user_id
+):
     env = entorno_espectadores
-    token = crear_token_jwt({"user_id": 2})
+    token = crear_token_jwt({"user_id": user_id})
 
     with env["client"].websocket_connect(
         f"/websocket/partidos/{env['partido'].id}?token={token}"
@@ -135,6 +138,7 @@ def test_espectador_recibe_base_estado_y_ticks_en_vivo(entorno_espectadores):
         base = socket.receive_json()
         estado = socket.receive_json()
         assert base["tipo"] == "PARTIDO_INICIAL"
+        assert base["puede_dirigir"] is True
         assert base["tick"] == 12
         assert base["clubes"]["local"]["nombre"] == "Club0"
         assert base["alineaciones"]["visitante"]["titulares"] == [2]
@@ -151,6 +155,18 @@ def test_espectador_recibe_base_estado_y_ticks_en_vivo(entorno_espectadores):
         assert socket.receive_json() == tick
 
     assert env["partido"].id not in espectadores._espectadores
+
+
+def test_espectador_sin_club_participante_no_puede_dirigir(entorno_espectadores):
+    env = entorno_espectadores
+    token = crear_token_jwt({"user_id": 3})
+
+    with env["client"].websocket_connect(
+        f"/websocket/partidos/{env['partido'].id}?token={token}"
+    ) as socket:
+        base = socket.receive_json()
+        assert base["tipo"] == "PARTIDO_INICIAL"
+        assert base["puede_dirigir"] is False
 
 
 def test_partido_no_registrado_devuelve_404_y_cierra(entorno_espectadores):

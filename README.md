@@ -108,6 +108,9 @@ Entre los canales disponibles están:
 Consultá la documentación interactiva de FastAPI y el frontend para los detalles
 de conexión, autenticación y formato de los mensajes.
 
+El contrato incremental del canal de observación de partidos está en
+[`docs/api/partidos.md`](docs/api/partidos.md).
+
 ## 🧪 Tests
 
 Con el entorno virtual activado, ejecutá la suite con cobertura:

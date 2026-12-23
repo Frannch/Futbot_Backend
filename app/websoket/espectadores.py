@@ -69,7 +69,11 @@ def _quitar_cola(id_partido: int, cola: asyncio.Queue[dict[str, Any]]) -> None:
         _espectadores.pop(id_partido, None)
 
 
-def _mensaje_inicial(partido_db: models.Partido, runtime: Any) -> dict[str, Any]:
+def _mensaje_inicial(
+    partido_db: models.Partido,
+    runtime: Any,
+    usuario_id: int,
+) -> dict[str, Any]:
     titulares = {
         equipo: [
             jugador.id
@@ -81,6 +85,8 @@ def _mensaje_inicial(partido_db: models.Partido, runtime: Any) -> dict[str, Any]
     return {
         "tipo": "PARTIDO_INICIAL",
         "id_partido": partido_db.id,
+        "puede_dirigir": usuario_id
+        in (partido_db.club1.owner_id, partido_db.club2.owner_id),
         "tick": runtime.estado.tick,
         "ticks_totales": runtime.estado.ticks_totales,
         "cancha": {
@@ -231,7 +237,8 @@ async def websocket_espectador_partido(
     id_partido: int,
     token: str | None = Query(None),
 ):
-    if not token or not decodificar_token_ws(token):
+    payload = decodificar_token_ws(token) if token else None
+    if not payload:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
 
@@ -259,7 +266,11 @@ async def websocket_espectador_partido(
 
         await websocket.accept()
         cola = _nueva_cola(id_partido)
-        mensaje_inicial = _mensaje_inicial(partido_db, runtime)
+        mensaje_inicial = _mensaje_inicial(
+            partido_db,
+            runtime,
+            usuario_id=payload["user_id"],
+        )
         estado_actual = crear_mensaje_partido(runtime, "PARTIDO_ESTADO")
         await websocket.send_json(mensaje_inicial)
         await websocket.send_json(estado_actual)
