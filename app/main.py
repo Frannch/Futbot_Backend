@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from app import models
 from app.database import Base, engine
 from app.routers import comportamiento, jugadores, user, club, amistosos , liga, lista_amistosos, partidos, perfil
@@ -7,12 +9,16 @@ from app.websoket.ws_ligas import router as listado_ligas_ws_router
 from app.websoket.espectadores import router as espectadores_ws_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 #comentar la linea de abajo para que la bd no se borre cada vez que se levanta el back
 #Base.metadata.drop_all(bind=engine)
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="API Principal")
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+STATIC_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 app.add_middleware(
     CORSMiddleware,

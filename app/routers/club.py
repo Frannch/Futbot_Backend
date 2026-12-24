@@ -9,6 +9,7 @@ from typing import Optional
 import os
 import shutil
 import uuid
+from pathlib import Path
 
 router = APIRouter(
     prefix="/api/clubes",
@@ -16,7 +17,7 @@ router = APIRouter(
 )
 
 MAX_FILE_SIZE = 1024 * 1024  # 1 MB
-UPLOAD_DIR = "static/uploads"
+UPLOAD_DIR = str(Path(__file__).resolve().parents[2] / "static" / "uploads")
 
 # Crear Club
 @router.post(
@@ -76,7 +77,8 @@ async def crear_club(
 
     # 6. Guardar archivo en el disco
     file_extension = photo.filename.split(".")[-1] if "." in photo.filename else "jpg"
-    unique_filename = os.path.join(UPLOAD_DIR, f"{uuid.uuid4()}.{file_extension}")
+    filename = f"{uuid.uuid4()}.{file_extension}"
+    unique_filename = os.path.join(UPLOAD_DIR, filename)
 
     with open(unique_filename, "wb") as buffer:
         shutil.copyfileobj(photo.file, buffer)
@@ -84,7 +86,7 @@ async def crear_club(
     # 7. Crear el registro en la base de datos
     new_club = models.Club(
         name=name,
-        photo=unique_filename,
+        photo=f"/static/uploads/{filename}",
         owner_id=current_user.id
     )
 

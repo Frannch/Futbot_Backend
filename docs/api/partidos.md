@@ -15,5 +15,10 @@ autenticado es dueño de alguno de los clubes que disputa el partido; en caso
 contrario, es `false`. El frontend puede usarlo para mostrar u ocultar los
 controles del DT.
 
+Cada club incluye `escudo`, una ruta pública como
+`/static/uploads/<archivo>.jpg`. Los archivos se sirven desde el mismo backend
+en esa ruta. En el frontend, se combina con el origen/base URL del backend para
+formar el `src` de la imagen.
+
 Este campo es informativo para la interfaz, no una autorización. Las acciones
 de dirección deben seguir verificando los permisos del usuario en el backend.

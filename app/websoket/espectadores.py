@@ -8,6 +8,7 @@ from sqlalchemy.orm import joinedload
 from app import models
 from app.auth.jwt import decodificar_token_ws
 from app.database import SessionLocal
+from app.media import url_imagen_publica
 from app.websoket.partido import crear_mensaje_partido
 from motor.constantes import CANCHA_ALTO, CANCHA_ANCHO
 
@@ -103,12 +104,12 @@ def _mensaje_inicial(
             "local": {
                 "id": partido_db.club1.id,
                 "nombre": partido_db.club1.name,
-                "escudo": partido_db.club1.photo,
+                "escudo": url_imagen_publica(partido_db.club1.photo),
             },
             "visitante": {
                 "id": partido_db.club2.id,
                 "nombre": partido_db.club2.name,
-                "escudo": partido_db.club2.photo,
+                "escudo": url_imagen_publica(partido_db.club2.photo),
             },
         },
         "formaciones": {

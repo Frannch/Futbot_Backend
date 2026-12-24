@@ -85,6 +85,7 @@ class UserPrivateResponse(BaseModel):
     id: int
     username: str
     email: EmailStr
+    club_photo: str | None = None
 
     class Config:
         from_attributes = True

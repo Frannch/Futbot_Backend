@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 from app.api.deps import get_user_jwt
 from app.auth.jwt import crear_token_cambios_perfil, decodificar_token_cambios_perfil
+from app.media import url_imagen_publica
 from app.email.cambio import enviar_correo_cambios
 from app.email.config import FRONTEND_URL
 from pwdlib import PasswordHash
@@ -19,6 +20,12 @@ pwd_context = PasswordHash((BcryptHasher(),))
 
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
+
+
+def _obtener_foto_club(db: Session, user_id: int) -> str | None:
+    club = db.query(models.Club).filter(models.Club.owner_id == user_id).first()
+    return url_imagen_publica(club.photo) if club else None
+
 
 @router.get("/confirmar-cambios")
 def confirmar_cambios(token: str = Query(""), db: Session = Depends(get_db)):
@@ -55,7 +62,8 @@ def obtener_perfil_privado(
     return schemas.UserPrivateResponse(
         id=current_user.id,
         username=current_user.username,
-        email=current_user.email
+        email=current_user.email,
+        club_photo=_obtener_foto_club(db, current_user.id),
     )
 
 @router.patch(
@@ -104,5 +112,6 @@ async def actualizar_perfil(
     return schemas.UserPrivateResponse(
         id=current_user.id,
         username=current_user.username,
-        email=current_user.email
+        email=current_user.email,
+        club_photo=_obtener_foto_club(db, current_user.id),
     )

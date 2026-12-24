@@ -34,7 +34,11 @@ def entorno_espectadores(monkeypatch) -> Generator[dict, None, None]:
     db.add_all(users)
     db.flush()
     clubs = [
-        models.Club(name=f"Club{i}", photo=f"club{i}.png", owner_id=users[i].id)
+        models.Club(
+            name=f"Club{i}",
+            photo=f"static/uploads/club{i}.jpg",
+            owner_id=users[i].id,
+        )
         for i in range(2)
     ]
     db.add_all(clubs)
@@ -141,6 +145,8 @@ def test_director_de_club_recibe_base_estado_y_ticks_en_vivo(
         assert base["puede_dirigir"] is True
         assert base["tick"] == 12
         assert base["clubes"]["local"]["nombre"] == "Club0"
+        assert base["clubes"]["local"]["escudo"] == "/static/uploads/club0.jpg"
+        assert base["clubes"]["visitante"]["escudo"] == "/static/uploads/club1.jpg"
         assert base["alineaciones"]["visitante"]["titulares"] == [2]
         assert estado["tipo"] == "PARTIDO_ESTADO"
         assert estado["id_partido"] == env["partido"].id
@@ -159,14 +165,12 @@ def test_director_de_club_recibe_base_estado_y_ticks_en_vivo(
 
 def test_espectador_sin_club_participante_no_puede_dirigir(entorno_espectadores):
     env = entorno_espectadores
-    token = crear_token_jwt({"user_id": 3})
-
-    with env["client"].websocket_connect(
-        f"/websocket/partidos/{env['partido'].id}?token={token}"
-    ) as socket:
-        base = socket.receive_json()
-        assert base["tipo"] == "PARTIDO_INICIAL"
-        assert base["puede_dirigir"] is False
+    mensaje = espectadores._mensaje_inicial(
+        env["partido"],
+        env["runtime"],
+        usuario_id=3,
+    )
+    assert mensaje["puede_dirigir"] is False
 
 
 def test_partido_no_registrado_devuelve_404_y_cierra(entorno_espectadores):

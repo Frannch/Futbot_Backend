@@ -95,6 +95,10 @@ poner `VERIFICACION_EMAIL_ACTIVA=0` en `.env`.
 La base de datos SQLite se crea en `usuarios.db`. Al iniciar, la aplicación crea
 las tablas que falten; no elimina las tablas existentes.
 
+Las imágenes de los escudos se sirven desde `/static/uploads/`. El backend
+devuelve esa ruta en el campo `escudo` de los clubes enviados por WebSocket;
+el frontend debe combinarla con el origen del backend al mostrarla.
+
 ## 🔌 WebSockets
 
 Entre los canales disponibles están:
@@ -110,6 +114,8 @@ de conexión, autenticación y formato de los mensajes.
 
 El contrato incremental del canal de observación de partidos está en
 [`docs/api/partidos.md`](docs/api/partidos.md).
+El perfil de usuario y el campo `club_photo` se describen en
+[`docs/api/usuarios.md`](docs/api/usuarios.md).
 
 ## 🧪 Tests
 
