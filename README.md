@@ -117,6 +117,9 @@ El contrato incremental del canal de observación de partidos está en
 El perfil de usuario y el campo `club_photo` se describen en
 [`docs/api/usuarios.md`](docs/api/usuarios.md).
 
+El plan paso a paso para reorganizar la arquitectura está en
+[`docs/refactor-checklist.md`](docs/refactor-checklist.md).
+
 ## 🧪 Tests
 
 Con el entorno virtual activado, ejecutá la suite con cobertura:
